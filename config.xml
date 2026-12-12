@@ -34,6 +34,13 @@
 	<!--Make sure game always starts in Windowed mode rather than full screen. Note that this seems to cause issues remembering your last window size. Recommend leaving false-->
 	<ForceWindowedMode>False</ForceWindowedMode>
 
+	<!--Skip the logo videos when launching the game. Creates a small mod (mods\DisableVideos) in your game folder containing blank videos and launches the game with '-mod DisableVideos'.
+	Not used for accounts that already have a '-mod' in their CustomLaunchArguments. The game will show a 'Data version mismatch' warning on launch, which can be ignored by clicking Continue.-->
+	<SkipIntros>False</SkipIntros>
+
+	<!--Skip the story cutscenes (the opening cinematic and the ones between acts). Works the same way as SkipIntros (same mod folder, same warning on launch) and can be used with or without it.-->
+	<SkipCutscenes>False</SkipCutscenes>
+
 	<!--This enables the script to match a config file (settings.json) to the account you are launching.
 	Eg if using account 1, this is achieved by overwriting settings.json with settings1.json.
 	Due to this, if enabled, settings1.json,settins2.json etc will not be updated if you update your game settings.
