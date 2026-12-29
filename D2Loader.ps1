@@ -4641,16 +4641,23 @@ Function ChooseAccount {
 						}
 					}
 					if ($UpdateCurrent -eq $True){ # if script has just been launched or TZ hasn't been checked this cycle lets see if our fav TZ's are active
+						$ActiveTZKey = (@($Script:CurrentTZNameAlert) | Where-Object {$_} | Sort-Object) -join '|' #Sorted list of alert TZ's so we can tell if the TZ is the same as last time.
 						if ($Script:CurrentTZNameAlert){
-							write-debug "Showing and Alarming active TZ"
 							$ActiveTZAlert = ($Script:CurrentTZNameAlert -replace '\d+$','').trim() #remove any numbers and spaces at the end of the TZ name to make the announcement a bit nicer.
 							$Script:TZActiveAlarmMessage = "Terror Zone$TZCurrentAlertPluralS $ActiveTZAlert $TZCurrentAlertPluralISAre active!"
-							$TZAlarmMessages = $TZActiveAlarmMessage
+							if ($ActiveTZKey -ne $Script:LastActiveTZKey){
+								write-debug "Showing and Alarming active TZ"
+								$TZAlarmMessages = $TZActiveAlarmMessage
+							}
+							else {
+								write-debug "Active TZ is the same as the last TZ, skipping voice alarm"
+							}
 							FormatFunction -text "$X[38;2;230;24;245;48;2;1;1;1;4m$TZActiveAlarmMessage$X[0m" -indents 1  #$X[38;2;230;24;245;22m
 						}
 						else {
 							$Script:TZActiveAlarmMessage = $Null
 						}
+						$Script:LastActiveTZKey = $ActiveTZKey
 						$Script:LastActiveTZCheck = ([DateTimeOffset](Get-Date).ToUniversalTime()).ToUnixTimeSeconds()
 					}
 					elseif ($Script:TZActiveAlarmMessage -and $TZAlarmTimeCheck -gt $Script:CurrentTZStartTime){
@@ -4659,10 +4666,17 @@ Function ChooseAccount {
 					}
 					if (($Script:InitialTZCheck -ne $True) -or ($TZAlarmTimeCheck -ge $Script:TZDataTimings[0] -and $Script:LastUpcomingTZCheck -lt $Script:TZDataTimings[0])){ #Run once if not already. Show TZ details when they're available. Voicealarm if it hasn't already been checked this cycle.
 						if ($Script:UpcomingTZNameAlert){
-							write-debug "Showing and alarming upcoming TZ"
 							$UpcomingTZAlert = ($Script:UpcomingTZNameAlert -replace '\d+$','').trim() #remove any numbers and spaces at the end of the TZ name to make the announcement a bit nicer.
 							$Script:TZUpcomingAlarmMessage = "Terror Zone$TZNextAlertPluralS $UpcomingTZAlert $TZNextAlertPluralISAre upcoming!"
-							$TZAlarmMessages += $TZUpcomingAlarmMessage
+							$UpcomingTZKey = (@($Script:UpcomingTZNameAlert) | Where-Object {$_} | Sort-Object) -join '|'
+							$CurrentTZKey = (@($Script:CurrentTZNameAlert) | Where-Object {$_} | Sort-Object) -join '|'
+							if ($UpcomingTZKey -ne $CurrentTZKey){ #Don't voice alarm if the upcoming TZ is the same as the current TZ (eg during events where the same TZ repeats).
+								write-debug "Showing and alarming upcoming TZ"
+								$TZAlarmMessages += $TZUpcomingAlarmMessage
+							}
+							else {
+								write-debug "Upcoming TZ is the same as the current TZ, skipping voice alarm"
+							}
 							FormatFunction -text "$X[38;2;230;24;245;48;2;1;1;1;4m$TZUpcomingAlarmMessage$X[0m" -indents 1
 						}
 						else {
